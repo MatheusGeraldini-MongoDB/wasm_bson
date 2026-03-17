@@ -4,6 +4,8 @@ High-performance BSON (Binary JSON) serialization and deserialization via WebAss
 
 **~81% faster** than the native Node.js BSON implementation in typical workloads.
 
+> **Disclaimer:** This project is **not** an official MongoDB product or development. It is an independent, community-driven implementation. MongoDB Inc. does not endorse, guarantee, or provide any warranty or support for this software. Use at your own risk.
+
 ## Features
 
 - **Serialize** – JSON string → BSON bytes
