@@ -1,0 +1,35 @@
+{
+  "name": "wasm-bson",
+  "version": "0.1.0",
+  "description": "High-performance BSON serialize/deserialize via WebAssembly (Rust + Node.js)",
+  "type": "module",
+  "main": "generated/wasm_bson.js",
+  "exports": {
+    ".": "./generated/wasm_bson.js"
+  },
+  "files": [
+    "generated",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "example": "node index.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "bson",
+    "wasm",
+    "webassembly",
+    "serialize",
+    "deserialize",
+    "mongodb"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MatheusGeraldini-MongoDB/wasm_bson.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
