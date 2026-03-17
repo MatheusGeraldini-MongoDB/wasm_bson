@@ -16,7 +16,7 @@ const docs = [
 ];
 
 // Batch serialize: JSON[] -> BSON[]
-const jsonStrings = docs.map(d => JSON.stringify(d));
+const jsonStrings = docs.map((d) => JSON.stringify(d));
 console.log(`Serializing ${jsonStrings.length} documents...`);
 const bsonBatch = api.serializeBatch(jsonStrings);
 console.log(`Produced ${bsonBatch.length} BSON documents`);

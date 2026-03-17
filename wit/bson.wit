@@ -3,7 +3,7 @@ package mongo:bson;
 interface api {
     deserialize: func(bson-bytes: list<u8>) -> result<string, string>;
     serialize: func(json: string) -> result<list<u8>, string>;
-    
+
     deserialize-batch: func(docs: list<list<u8>>) -> result<list<string>, string>;
     serialize-batch: func(jsons: list<string>) -> result<list<list<u8>>, string>;
 }

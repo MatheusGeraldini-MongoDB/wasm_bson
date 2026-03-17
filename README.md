@@ -165,6 +165,9 @@ wasm_bson/
 │   └── bson.wit        # Component interface (WIT)
 ├── scripts/
 │   └── build.sh        # Full build: Rust → component → JS
+├── benchmark/
+│   ├── run.mjs         # Benchmark vs MongoDB BSON and JSON-Pack
+│   └── worker.mjs      # Worker for parallel benchmark (BENCH_WORKERS > 1)
 ├── generated/          # Output of jco (JS + WASM + types)
 ├── index.mjs           # Example usage
 ├── package.json
@@ -197,21 +200,58 @@ cargo check
 cargo test   # if tests are added
 ```
 
-## Pushing to GitHub
+## Benchmark
 
-1. **Update the repository URL** in `package.json` (replace `YOUR_USERNAME/wasm-bson` with your repo).
-2. **Choose whether to commit generated bindings:**
-   - **Option A (recommended for open source):** Keep `generated/` in `.gitignore`. Users run `npm run build` (requires Rust + wasm-tools) to produce the JS/WASM.
-   - **Option B:** Remove `generated` from `.gitignore` and run `npm run build` once, then commit the `generated/` folder so clones can use the library without building the WASM.
-3. **Optional:** Add a [LICENSE](https://choosealicense.com/) file (e.g. MIT).
-4. Create the repo on GitHub and push:
+A benchmark compares **wasm-bson** with:
 
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/wasm-bson.git
-   git add .
-   git commit -m "Initial commit: WASM BSON library"
-   git push -u origin main
-   ```
+- **MongoDB BSON** – the standalone [bson](https://www.npmjs.com/package/bson) package
+- **JSON-Pack BSON** – [JSON-Pack BSON](https://github.com/jsonjoy-com/json-pack/blob/HEAD/src/bson/README.md) (optional; install `@jsonjoy.com/json-pack` and `@jsonjoy.com/buffers`)
+
+It connects to a MongoDB cluster, reads documents from a collection, serializes them to BSON and writes to a file, then reads the file and deserializes. Results are printed as a table and a simple throughput chart.
+
+### Requirements
+
+- MongoDB cluster (local or Atlas) with a collection containing documents.
+- Build the WASM module first: `npm run build`.
+- Install dev dependencies: `npm install`.
+
+### Run
+
+```bash
+# Required: connection string
+export MONGODB_URI="mongodb://localhost:27017"
+# Optional: database and collection (defaults: test, bench)
+export MONGODB_DB="mydb"
+export MONGODB_COLLECTION="mycollection"
+# Optional: max documents (default 10000), warmup runs (2), measured runs (5)
+export BENCH_LIMIT=5000
+export BENCH_WARMUP=2
+export BENCH_RUNS=5
+# Optional: skip file I/O and benchmark serialize/deserialize in memory only (pure CPU)
+export BENCH_IN_MEMORY=1
+# Optional: run benchmark in parallel across N workers (uses in-memory mode)
+export BENCH_WORKERS=4
+
+npm run benchmark
+```
+
+With `BENCH_WORKERS=4`, the benchmark splits documents across 4 worker threads. Each worker loads its own WASM instance and processes a chunk in parallel. Throughput is reported as total docs / max(worker time). Best gains on large datasets (e.g. `BENCH_LIMIT=10000`).
+
+By default, serialized BSON is written to a **local temp directory** (e.g. `os.tmpdir()/wasm_bson_bench_<id>/wasm.bin`). Serialize time is measured in-memory only; deserialize time includes reading the file plus deserializing. Use `BENCH_IN_MEMORY=1` to skip file write/read and measure pure CPU (no temp files created).
+
+Output includes:
+
+- **Table:** Serialize time, deserialize time, total time, throughput (docs/sec), and serialized size for each library.
+- **Chart:** ASCII bar chart of throughput (higher is better).
+- **Summary:** wasm-bson vs MongoDB BSON speedup/slowdown.
+
+To include **JSON-Pack BSON** in the comparison, install:
+
+```bash
+npm install @jsonjoy.com/json-pack @jsonjoy.com/buffers
+```
+
+If those packages are not installed, the benchmark runs only wasm-bson and MongoDB BSON; a short warning is printed for JSON-Pack.
 
 ## License
 

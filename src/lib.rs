@@ -1,5 +1,8 @@
 use bson::raw::RawDocumentBuf;
+use bson::serialize_to_buffer;
+use bson::serialize_to_vec;
 use bson::Document;
+use serde_json;
 
 wit_bindgen::generate!({
     path: "wit",
@@ -20,13 +23,9 @@ impl exports::mongo::bson::api::Guest for BsonApi {
     }
 
     fn serialize(json: String) -> Result<Vec<u8>, String> {
-        // JSON string -> Document
-        let doc: Document = serde_json::from_str(&json)
-            .map_err(|e| e.to_string())?;
-        // Pre-allocate based on input size
-        let mut bytes = Vec::with_capacity(json.len());
-        doc.to_writer(&mut bytes).map_err(|e| e.to_string())?;
-        Ok(bytes)
+        // JSON -> Document (bson), then serialize to BSON
+        let doc: Document = serde_json::from_str(&json).map_err(|e| e.to_string())?;
+        serialize_to_vec(&doc).map_err(|e| e.to_string())
     }
 
     fn deserialize_batch(docs: Vec<Vec<u8>>) -> Result<Vec<String>, String> {
@@ -43,13 +42,15 @@ impl exports::mongo::bson::api::Guest for BsonApi {
 
     fn serialize_batch(jsons: Vec<String>) -> Result<Vec<Vec<u8>>, String> {
         let mut results = Vec::with_capacity(jsons.len());
+        let mut buf = Vec::new();
         for (i, json) in jsons.into_iter().enumerate() {
             let doc: Document = serde_json::from_str(&json)
                 .map_err(|e| format!("doc[{}]: {}", i, e))?;
-            let mut bytes = Vec::with_capacity(json.len());
-            doc.to_writer(&mut bytes)
+            buf.clear();
+            buf.reserve(json.len());
+            serialize_to_buffer(&doc, &mut buf)
                 .map_err(|e| format!("doc[{}]: {}", i, e))?;
-            results.push(bytes);
+            results.push(std::mem::take(&mut buf));
         }
         Ok(results)
     }

@@ -14,7 +14,14 @@
   "scripts": {
     "build": "bash scripts/build.sh",
     "example": "node index.mjs",
+    "benchmark": "node benchmark/run.mjs",
     "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@jsonjoy.com/buffers": "^1.2.1",
+    "@jsonjoy.com/json-pack": "^1.21.0",
+    "bson": "^6.0.0",
+    "mongodb": "^6.0.0"
   },
   "keywords": [
     "bson",
