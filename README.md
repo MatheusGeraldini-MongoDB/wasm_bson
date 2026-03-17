@@ -209,6 +209,16 @@ A benchmark compares **wasm-bson** with:
 
 It connects to a MongoDB cluster, reads documents from a collection, serializes them to BSON and writes to a file, then reads the file and deserializes. Results are printed as a table and a simple throughput chart.
 
+### Example results (23,539 docs, sample_mflix.movies, in-memory, 20 workers)
+
+| Library | Serialize (ms) | Deserialize (ms) | Total (ms) | Throughput (docs/s) |
+|---------|----------------|------------------|------------|---------------------|
+| MongoDB BSON | 74.7 | 90.2 | 142.1 | 165.7K |
+| JSON-Pack BSON | 115.4 | 83.3 | 154.7 | 152.2K |
+| wasm-bson (batch) | **27.8** | **12.1** | **36.6** | **643.8K** |
+
+*wasm-bson (batch) vs MongoDB BSON: 74.3% faster (total time). Run `npm run benchmark` with your data to get actual numbers. Results vary by hardware, document shape, and worker count.*
+
 ### Requirements
 
 - MongoDB cluster (local or Atlas) with a collection containing documents.
@@ -221,21 +231,21 @@ It connects to a MongoDB cluster, reads documents from a collection, serializes 
 # Required: connection string
 export MONGODB_URI="mongodb://localhost:27017"
 # Optional: database and collection (defaults: test, bench)
-export MONGODB_DB="mydb"
-export MONGODB_COLLECTION="mycollection"
+export MONGODB_DB="sample_mflix"
+export MONGODB_COLLECTION="movies"
 # Optional: max documents (default 10000), warmup runs (2), measured runs (5)
-export BENCH_LIMIT=5000
+export BENCH_LIMIT=30000
 export BENCH_WARMUP=2
 export BENCH_RUNS=5
 # Optional: skip file I/O and benchmark serialize/deserialize in memory only (pure CPU)
 export BENCH_IN_MEMORY=1
 # Optional: run benchmark in parallel across N workers (uses in-memory mode)
-export BENCH_WORKERS=4
+export BENCH_WORKERS=20
 
 npm run benchmark
 ```
 
-With `BENCH_WORKERS=4`, the benchmark splits documents across 4 worker threads. Each worker loads its own WASM instance and processes a chunk in parallel. Throughput is reported as total docs / max(worker time). Best gains on large datasets (e.g. `BENCH_LIMIT=10000`).
+With `BENCH_WORKERS=20`, the benchmark splits documents across 20 worker threads. Each worker loads its own WASM instance and processes a chunk in parallel. Throughput is reported as total docs / max(worker time). Best gains on large datasets (e.g. `BENCH_LIMIT=10000`).
 
 By default, serialized BSON is written to a **local temp directory** (e.g. `os.tmpdir()/wasm_bson_bench_<id>/wasm.bin`). Serialize time is measured in-memory only; deserialize time includes reading the file plus deserializing. Use `BENCH_IN_MEMORY=1` to skip file write/read and measure pure CPU (no temp files created).
 

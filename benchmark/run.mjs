@@ -18,7 +18,7 @@
  * Env: MONGODB_URI, MONGODB_DB (default: test), MONGODB_COLLECTION (default: bench),
  *      BENCH_LIMIT (default: 10000), BENCH_WARMUP (default: 2), BENCH_RUNS (default: 5),
  *      BENCH_IN_MEMORY (default: 0; set to 1 to skip file write/read),
- *      BENCH_WORKERS (default: 1; set to 2+ for parallel workers, uses in-memory mode)
+ *      BENCH_WORKERS (default: 20; set to 2+ for parallel workers, uses in-memory mode)
  */
 
 import { createRequire } from "module";
@@ -251,7 +251,7 @@ async function main() {
   const limit = parseInt(process.env.BENCH_LIMIT || "10000", 10);
   const warmup = parseInt(process.env.BENCH_WARMUP || "2", 10);
   const runs = parseInt(process.env.BENCH_RUNS || "5", 10);
-  const workers = Math.max(1, parseInt(process.env.BENCH_WORKERS || "1", 10));
+  const workers = Math.max(1, parseInt(process.env.BENCH_WORKERS || "20", 10));
   const inMemory = process.env.BENCH_IN_MEMORY === "1" || workers > 1;
 
   console.log("\n=== BSON Benchmark (MongoDB → serialize → file → deserialize) ===\n");
@@ -406,7 +406,7 @@ async function main() {
   const mongoResult = results["MongoDB BSON"];
   const wasmResult = results["wasm-bson (batch)"];
   if (mongoResult && wasmResult) {
-    const speedup = (wasmResult.totalMs / mongoResult.totalMs - 1) * 100;
+    const speedup = (1 - wasmResult.totalMs / mongoResult.totalMs) * 100;
     console.log("\n  wasm-bson (batch) vs MongoDB BSON: " + (speedup > 0 ? speedup.toFixed(1) + "% faster" : (-speedup).toFixed(1) + "% slower") + " (total time).\n");
   }
 }
