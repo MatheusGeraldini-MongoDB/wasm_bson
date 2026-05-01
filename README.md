@@ -2,9 +2,9 @@
 
 High-performance BSON (Binary JSON) serialization and deserialization via WebAssembly. Built with Rust and the [MongoDB BSON crate](https://github.com/mongodb/bson-rust), exposed as a JavaScript/Node.js library using the WebAssembly Component Model.
 
-**~81% faster** than the native Node.js BSON implementation in typical workloads.
+**Up to 80% faster** than the native Node.js BSON implementation in typical workloads.
 
-> **Disclaimer:** This project is **not** an official MongoDB product or development. It is an independent, community-driven implementation. MongoDB Inc. does not endorse, guarantee, or provide any warranty or support for this software. Use at your own risk.
+> **Disclaimer:** This project is a proof of concept and should be considered as an exercise of what can be achieved by using WebAssembly modules as replacement for build-in NodeJs driver functions. This is **not** an official MongoDB product or development, but an independent, community-driven implementation. MongoDB Inc. does not endorse, guarantee, or provide any warranty or support for this software. Use at your own risk.
 
 ## Features
 
